@@ -2122,11 +2122,26 @@ action("receive-action", async () => {
     const seal = envelope.querySelector(".wax");
     const flap = envelope.querySelector(".envelope-flap");
     const insert = envelope.querySelector(".envelope-insert");
+    const safeTop = envelope.parentElement.getBoundingClientRect().top + 8;
+    const paperRoom = Math.max(0, insert.getBoundingClientRect().top - safeTop);
+    const paperLift = Math.min(insert.offsetHeight * .33, paperRoom);
+    const flapRoom = Math.max(0, flap.getBoundingClientRect().top - safeTop);
+    const openScale = Math.min(.46, flapRoom / flap.offsetHeight);
+
     petalScene.gust();
     await Promise.all([
       animate(seal, [{ boxShadow: "0 3px 7px #6d3c3b77" }, { boxShadow: "0 0 0 13px #e6ac6b45, 0 0 35px #ffc892", opacity: .95, offset: .36 }, { opacity: 0 }], 440, { fill: "forwards" }),
-      animate(flap, [{ transform: "rotateX(0deg)" }, { transform: "rotateX(171deg)" }], 520, { delay: 150, fill: "forwards" }),
-      animate(insert, [{ transform: "translateY(0) rotate(-4deg)", opacity: 0 }, { transform: "translateY(-46%) rotate(5deg)", opacity: 1 }], 540, { delay: 305, fill: "forwards" })
+      // 在封舌收成一条边时切换层级，再从封舌前方抽出信纸。
+      animate(flap, [
+        { transform: "scaleY(1)", zIndex: 3 },
+        { transform: "scaleY(0)", zIndex: 3, offset: .66 },
+        { transform: "scaleY(0)", zIndex: 0, offset: .66 },
+        { transform: `scaleY(${-openScale})`, zIndex: 0 }
+      ], 500, { delay: 145, easing: "ease-in-out", fill: "forwards" }),
+      animate(insert, [
+        { transform: "translateY(0)", opacity: 0 },
+        { transform: `translateY(${-paperLift}px)`, opacity: 1 }
+      ], 350, { delay: 495, fill: "forwards" })
     ]);
   }
   const before = box(envelope);
